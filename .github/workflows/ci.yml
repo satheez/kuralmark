@@ -1,0 +1,108 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared:
+    name: Shared rules and cases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-shared.mjs
+
+  mac:
+    name: Mac app
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test and build
+        run: bash mac/build.sh --zip
+
+      - name: Check the app bundle
+        run: |
+          APP=mac/build/Kuralmark.app
+          test -x "$APP/Contents/MacOS/Kuralmark"
+          plutil -lint "$APP/Contents/Info.plist"
+          codesign --verify --deep --strict "$APP"
+          test -f "$APP/Contents/Resources/shared/text.json"
+          test -f "$APP/Contents/Resources/shared/engine.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kuralmark-mac
+          path: dist/*.zip
+          retention-days: 14
+
+      # Downloads the engine, the pronunciation data and a voice into a fresh folder, checking every file,
+      # then reads a Tamil sentence and saves it as WAV and MP3.
+      - name: Self-test (downloads, speech, WAV and MP3)
+        timeout-minutes: 15
+        run: |
+          DIR="$RUNNER_TEMP/mac-self-test"
+          KURALMARK_HOME="$DIR/home" mac/build/Kuralmark.app/Contents/MacOS/Kuralmark --self-test "$DIR"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kuralmark-mac-self-test
+          path: |
+            ${{ runner.temp }}/mac-self-test/*.log
+            ${{ runner.temp }}/mac-self-test/*.mp3
+          retention-days: 14
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows app
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Test and build
+        shell: pwsh
+        run: ./windows/build.ps1 -Zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kuralmark-windows
+          path: dist/*.zip
+          retention-days: 14
+
+      # Downloads the pronunciation data and a voice into a fresh folder, checking every file,
+      # then reads a Tamil sentence and saves it as WAV and MP3.
+      - name: Self-test (downloads, speech, WAV and MP3)
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "windows-self-test"
+          $env:KURALMARK_HOME = Join-Path $dir "home"
+          $p = Start-Process windows/out/x64/Kuralmark.exe -ArgumentList "--self-test", "`"$dir`"" -PassThru -Wait
+          Get-Content (Join-Path $dir "self-test.log") -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kuralmark-windows-self-test
+          path: |
+            ${{ runner.temp }}/windows-self-test/*.log
+            ${{ runner.temp }}/windows-self-test/*.mp3
+          retention-days: 14
+          if-no-files-found: ignore

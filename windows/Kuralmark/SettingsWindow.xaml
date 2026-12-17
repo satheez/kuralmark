@@ -1,0 +1,66 @@
+<Window x:Class="Kuralmark.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding L[settings.title]}" Width="560" Height="620" MinWidth="460" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Icon="Assets/AppIcon.png">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24">
+            <TextBlock Text="{Binding L[settings.language]}" Style="{StaticResource SectionTitle}" />
+            <Border CornerRadius="10" Padding="3" HorizontalAlignment="Left" Margin="0,0,0,20"
+                    Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding IsEnglish}" Content="{Binding L[settings.language.en]}" />
+                    <RadioButton Style="{StaticResource Segment}" IsChecked="{Binding IsTamil}" Content="{Binding L[settings.language.ta]}"
+                                 FontFamily="{StaticResource TamilFont}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{Binding L[settings.voices]}" Style="{StaticResource SectionTitle}" />
+            <ItemsControl ItemsSource="{Binding VoiceChoices}" Margin="0,0,0,8">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="14,10" Margin="0,0,0,8">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource SoftButton}" Margin="0"
+                                            Content="{Binding DataContext.L[voice.download], RelativeSource={RelativeSource AncestorType=Window}}"
+                                            Command="{Binding DataContext.DownloadVoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" Visibility="{Binding IsReady, Converter={StaticResource NotVisible}}" />
+                                    <Button Style="{StaticResource SoftButton}" Margin="0"
+                                            Content="{Binding DataContext.L[settings.remove], RelativeSource={RelativeSource AncestorType=Window}}"
+                                            Command="{Binding DataContext.RemoveVoiceCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding}" Visibility="{Binding IsReady, Converter={StaticResource Visible}}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock FontFamily="{StaticResource TamilFont}">
+                                        <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=" · " />
+                                        <Run Text="{Binding Detail, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding State}" Style="{StaticResource Caption}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Visibility="{Binding IsDownloading, Converter={StaticResource Visible}}" Margin="0,0,0,8">
+                <ProgressBar Height="5" Value="{Binding DownloadPercent, Mode=OneWay}" IsIndeterminate="{Binding DownloadIndeterminate, Mode=OneWay}" />
+                <TextBlock Text="{Binding DownloadStatus}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+            </StackPanel>
+            <Button Style="{StaticResource SoftButton}" HorizontalAlignment="Left" Margin="0,0,0,20"
+                    Command="{Binding OpenFolderCommand}" Content="{Binding L[settings.folder]}" />
+
+            <TextBlock Text="{Binding L[settings.about]}" Style="{StaticResource SectionTitle}" />
+            <TextBlock Margin="0,0,0,6">
+                <Run Text="{Binding L[app.name], Mode=OneWay}" FontWeight="SemiBold" />
+                <Run Text="{Binding Version, Mode=OneWay}" />
+            </TextBlock>
+            <TextBlock Text="{Binding L[credits.body]}" TextWrapping="Wrap" Style="{StaticResource Secondary}" Margin="0,0,0,10" />
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource LinkButton}" Content="{Binding L[settings.credits]}" Click="Notices_Click" Margin="0,0,18,0" />
+                <Button Style="{StaticResource LinkButton}" Content="github.com/satheez/kuralmark" Click="Repo_Click" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

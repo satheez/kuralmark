@@ -1,0 +1,188 @@
+<Window x:Class="Kuralmark.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kuralmark" Width="980" Height="760" MinWidth="720" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Icon="Assets/AppIcon.png">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource BrandGradient}" Padding="24,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource HeroGhostButton}" Command="{Binding SettingsCommand}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE713;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding L[settings.title]}" />
+                    </StackPanel>
+                </Button>
+                <Image Source="Assets/AppIcon.png" Width="44" Height="44" Margin="0,0,14,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding L[app.name]}" Foreground="White" FontSize="22" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding L[app.tagline]}" Foreground="White" Opacity="0.85" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="24,18,24,8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- First launch: download the engine data and a voice -->
+            <Border Grid.Row="0" Style="{StaticResource Card}" Visibility="{Binding NeedsSetup, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <TextBlock Text="{Binding L[setup.title]}" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Text="{Binding SetupBody}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                    <StackPanel Visibility="{Binding IsDownloading, Converter={StaticResource Visible}}" Margin="0,0,0,10">
+                        <ProgressBar Height="6" Value="{Binding DownloadPercent, Mode=OneWay}" IsIndeterminate="{Binding DownloadIndeterminate, Mode=OneWay}" />
+                        <TextBlock Text="{Binding DownloadStatus}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                    </StackPanel>
+                    <Button Style="{StaticResource GradientButton}" HorizontalAlignment="Left" Command="{Binding DownloadCommand}"
+                            Visibility="{Binding IsDownloading, Converter={StaticResource NotVisible}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE896;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding L[setup.download]}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Another voice was chosen that isn't downloaded yet -->
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Visibility="{Binding NeedsVoice, Converter={StaticResource Visible}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Margin="0" Command="{Binding DownloadCommand}"
+                            Content="{Binding L[voice.download]}" Visibility="{Binding IsDownloading, Converter={StaticResource NotVisible}}" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding VoiceMissing}" TextWrapping="Wrap" />
+                        <StackPanel Visibility="{Binding IsDownloading, Converter={StaticResource Visible}}" Margin="0,6,12,0">
+                            <ProgressBar Height="5" Value="{Binding DownloadPercent, Mode=OneWay}" IsIndeterminate="{Binding DownloadIndeterminate, Mode=OneWay}" />
+                            <TextBlock Text="{Binding DownloadStatus}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Open, paste and clear; voice and speed -->
+            <DockPanel Grid.Row="2" Margin="0,0,0,12" LastChildFill="False">
+                <Button Style="{StaticResource SoftButton}" Command="{Binding OpenCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8E5;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding L[editor.open]}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Command="{Binding PasteCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE77F;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding L[editor.paste]}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource SoftButton}" Command="{Binding ClearCommand}" Content="{Binding L[editor.clear]}" />
+
+                <StackPanel DockPanel.Dock="Right" Width="200" Margin="16,0,0,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SpeedLabel}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding L[speed.label]}" Style="{StaticResource Overline}" Margin="2,0,0,0" />
+                    </DockPanel>
+                    <Slider Minimum="{Binding Rules.Speed.Min, Mode=OneTime}" Maximum="{Binding Rules.Speed.Max, Mode=OneTime}"
+                            SmallChange="{Binding Rules.Speed.Step, Mode=OneTime}" LargeChange="0.25"
+                            TickFrequency="{Binding Rules.Speed.Step, Mode=OneTime}" IsSnapToTickEnabled="True"
+                            Value="{Binding Speed}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Width="220">
+                    <TextBlock Text="{Binding L[voice.label]}" Style="{StaticResource Overline}" />
+                    <ComboBox ItemsSource="{Binding VoiceChoices}" SelectedItem="{Binding SelectedVoice}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock FontFamily="{StaticResource TamilFont}">
+                                    <Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding Detail, Mode=OneWay}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- The text -->
+            <Border Grid.Row="3" Style="{StaticResource Card}" Padding="4" Margin="0">
+                <Grid>
+                    <TextBox x:Name="Editor" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="False"
+                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource TamilFont}" FontSize="18"
+                             BorderThickness="0" Background="Transparent" Padding="12" />
+                    <TextBlock Text="{Binding L[editor.placeholder]}" Margin="18,14" Opacity="0.45" FontSize="16" TextWrapping="Wrap"
+                               FontFamily="{StaticResource TamilFont}" IsHitTestVisible="False"
+                               Visibility="{Binding Text, Converter={StaticResource WhenEmpty}}" />
+                </Grid>
+            </Border>
+
+            <DockPanel Grid.Row="4" Margin="4,8,4,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource Caption}" />
+                <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,16,0" />
+            </DockPanel>
+        </Grid>
+
+        <!-- Play and save -->
+        <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                Background="{DynamicResource LayerFillColorDefaultBrush}" Padding="24,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Style="{StaticResource GradientButton}" Command="{Binding PlayCommand}" MinWidth="130">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding PlayGlyph}" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding PlayLabel}" />
+                    </StackPanel>
+                </Button>
+                <Button Grid.Column="1" Style="{StaticResource RoundButton}" Command="{Binding StopCommand}" Margin="12,0,0,0" ToolTip="{Binding L[play.stop]}">
+                    <TextBlock Text="&#xE71A;" Style="{StaticResource Glyph}" />
+                </Button>
+
+                <StackPanel Grid.Column="2" Margin="18,0" VerticalAlignment="Center">
+                    <!-- While reading -->
+                    <StackPanel Visibility="{Binding IsSaving, Converter={StaticResource NotVisible}}">
+                        <TextBlock Text="{Binding Status}" FontWeight="SemiBold" Visibility="{Binding Status, Converter={StaticResource NotEmpty}}" />
+                        <TextBlock Text="{Binding CurrentPart}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                   FontFamily="{StaticResource TamilFont}" Visibility="{Binding CurrentPart, Converter={StaticResource NotEmpty}}" />
+                        <ProgressBar Height="4" Margin="0,6,0,0" Value="{Binding PartFraction, Mode=OneWay}"
+                                     Visibility="{Binding IsPlaying, Converter={StaticResource Visible}}" />
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding LastSaved, Converter={StaticResource NotEmpty}}">
+                            <TextBlock Text="{Binding SaveStatus}" Margin="0,0,10,0" />
+                            <Button Style="{StaticResource LinkButton}" Content="{Binding L[save.show.windows]}" Command="{Binding ShowSavedCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- While saving -->
+                    <StackPanel Visibility="{Binding IsSaving, Converter={StaticResource Visible}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="{Binding L[save.cancel]}" Command="{Binding CancelSaveCommand}" />
+                            <TextBlock Text="{Binding SaveStatus}" FontWeight="SemiBold" />
+                        </DockPanel>
+                        <ProgressBar Height="4" Margin="0,6,0,0" Value="{Binding SaveFraction, Mode=OneWay}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal">
+                    <Button Style="{StaticResource SoftButton}" Command="{Binding SaveMp3Command}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE74E;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
+                            <TextBlock Text="{Binding L[save.mp3]}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SoftButton}" Margin="0" Command="{Binding SaveWavCommand}" Content="{Binding L[save.wav]}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

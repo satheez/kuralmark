@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "note": "Where Kuralmark gets what it needs on first launch. The speech engine (sherpa-onnx 1.12.40, the last version that reads text with espeak-ng) comes from PyPI, pinned to one file and its SHA-256. The voices and the Tamil pronunciation data come from Hugging Face at a fixed revision, and each file is checked against the SHA-256 (or git hash) that Hugging Face lists for it. The Windows app has the engine built in, so only the Mac app downloads it.",
+  "engine": {
+    "name": "sherpa-onnx",
+    "version": "1.12.40",
+    "library": "libsherpa-onnx-c-api.dylib",
+    "platforms": {
+      "mac-arm64": {
+        "url": "https://files.pythonhosted.org/packages/b0/be/87b7deedec6a94688b2090c53646a42045984836e0f358be693f48c7d11d/sherpa_onnx_core-1.12.40-py3-none-macosx_11_0_arm64.whl",
+        "sha256": "6bb87aa47e866c64f741a211e03c4d8c57a11648503dbedfe59b689d2ad2b06f",
+        "size": 21139683,
+        "files": [
+          "sherpa_onnx/lib/libsherpa-onnx-c-api.dylib",
+          "sherpa_onnx/lib/libonnxruntime.1.24.4.dylib"
+        ]
+      },
+      "mac-x64": {
+        "url": "https://files.pythonhosted.org/packages/44/ce/091b6f4373dc1052f927a2bfe537e4693093388939c02cd0116b7e0459fd/sherpa_onnx_core-1.12.40-py3-none-macosx_10_15_x86_64.whl",
+        "sha256": "6f99b446dbb5c802ae4809cf87061b87fa2d29421083b04efa3ba62840061c80",
+        "size": 18241040,
+        "files": [
+          "sherpa_onnx/lib/libsherpa-onnx-c-api.dylib",
+          "sherpa_onnx/lib/libonnxruntime.1.24.4.dylib"
+        ]
+      }
+    }
+  },
+  "espeak": {
+    "name": "espeak-ng-data",
+    "repo": "csukuangfj/vits-piper-en_US-amy-medium",
+    "revision": "4c9481236a24ae9da5f080e8af74d5d506883abc",
+    "folder": "espeak-ng-data",
+    "files": [
+      "phontab",
+      "phonindex",
+      "phondata",
+      "intonations",
+      "ta_dict",
+      "lang/dra/ta"
+    ]
+  },
+  "voices": [
+    {
+      "id": "valli",
+      "label": "voice.valli",
+      "detail": "voice.valli.detail",
+      "repo": "tinisoft/piper-ta_IN-rasa_female-medium",
+      "revision": "89e15edafc8b31e66ddf25f2adbe3bd3f20a9496",
+      "model": "ta_IN-rasa_female-medium.onnx",
+      "config": "ta_IN-rasa_female-medium.onnx.json",
+      "size": 63500000,
+      "default": true
+    },
+    {
+      "id": "kumaran",
+      "label": "voice.kumaran",
+      "detail": "voice.kumaran.detail",
+      "repo": "tinisoft/piper-ta_IN-rasa_male-medium",
+      "revision": "0b041f8e882b1e6f41f427169be25bcb0e94f352",
+      "model": "ta_IN-rasa_male-medium.onnx",
+      "config": "ta_IN-rasa_male-medium.onnx.json",
+      "size": 63500000,
+      "default": false
+    }
+  ],
+  "hub": {
+    "api": "https://huggingface.co/api/models/{repo}/tree/{revision}/{path}?recursive=true",
+    "file": "https://huggingface.co/{repo}/resolve/{revision}/{path}"
+  },
+  "ffmpeg": {
+    "mac-arm64": {
+      "url": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip",
+      "sums": "https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip.sha256",
+      "asset": "ffmpeg.zip",
+      "executable": "ffmpeg"
+    },
+    "mac-x64": {
+      "url": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip",
+      "sums": "https://ffmpeg.martin-riedl.de/download/macos/amd64/1795212433_9.1/ffmpeg.zip.sha256",
+      "asset": "ffmpeg.zip",
+      "executable": "ffmpeg"
+    }
+  }
+}

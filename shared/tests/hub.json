@@ -1,0 +1,62 @@
+{
+  "blobs": [
+    {
+      "text": "",
+      "sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "text": "hello\n",
+      "sha1": "ce013625030ba8dba906f756967f9e9ca394464a"
+    },
+    {
+      "text": "வணக்கம்\n",
+      "sha1": "102a48a743baf87677f90e1de16a84f60d912a5d"
+    }
+  ],
+  "entries": [
+    {
+      "entry": {
+        "type": "file",
+        "oid": "c2b5f6d1e0a6d0a5b9b8a4c5f0d6e2a1b3c4d5e6",
+        "size": 63513723,
+        "path": "ta_IN-rasa_female-medium.onnx",
+        "lfs": {
+          "oid": "4f3c2a1b0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b",
+          "size": 63513723,
+          "pointerSize": 135
+        }
+      },
+      "expected": {
+        "algorithm": "sha256",
+        "value": "4f3c2a1b0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b"
+      }
+    },
+    {
+      "entry": {
+        "type": "file",
+        "oid": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+        "size": 7090,
+        "path": "ta_IN-rasa_female-medium.onnx.json"
+      },
+      "expected": {
+        "algorithm": "git-sha1",
+        "value": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+      }
+    },
+    {
+      "entry": {
+        "type": "file",
+        "oid": "0123456789abcdef0123456789abcdef01234567",
+        "size": 10,
+        "path": "odd.bin",
+        "lfs": {
+          "oid": "short"
+        }
+      },
+      "expected": {
+        "algorithm": "git-sha1",
+        "value": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ]
+}

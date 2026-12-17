@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the Windows app and its tests share: the rules in ../../shared, voice set-up and the speech engine. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Kuralmark.Core</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- sherpa-onnx 1.12.40 is the last version that reads text with espeak-ng, which the Tamil voices need. -->
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.12.40" />
+  </ItemGroup>
+</Project>

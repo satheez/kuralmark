@@ -1,0 +1,95 @@
+{
+  "config": {
+    "audio": {
+      "sample_rate": 22050,
+      "quality": "medium"
+    },
+    "espeak": {
+      "voice": "ta"
+    },
+    "language": {
+      "code": "ta_IN",
+      "family": "ta",
+      "region": "IN",
+      "name_native": "தமிழ்",
+      "name_english": "Tamil",
+      "country_english": "India"
+    },
+    "inference": {
+      "noise_scale": 0.667,
+      "length_scale": 1,
+      "noise_w": 0.8
+    },
+    "phoneme_type": "espeak",
+    "phoneme_id_map": {
+      "0": [
+        130
+      ],
+      "_": [
+        0
+      ],
+      "^": [
+        1
+      ],
+      "$": [
+        2
+      ],
+      " ": [
+        3
+      ],
+      "!": [
+        4
+      ],
+      "a": [
+        14
+      ],
+      "ɪ": [
+        74
+      ],
+      "ː": [
+        120
+      ],
+      "ஂ": [
+        131,
+        132
+      ],
+      "bad": []
+    },
+    "num_symbols": 256,
+    "num_speakers": 1,
+    "speaker_id_map": {},
+    "piper_version": "1.0.0"
+  },
+  "tokens": "_ 0\n^ 1\n$ 2\n  3\n! 4\na 14\nɪ 74\nː 120\n0 130\nஂ 131\n",
+  "metadata": [
+    [
+      "model_type",
+      "vits"
+    ],
+    [
+      "comment",
+      "piper"
+    ],
+    [
+      "language",
+      "Tamil"
+    ],
+    [
+      "voice",
+      "ta"
+    ],
+    [
+      "has_espeak",
+      "1"
+    ],
+    [
+      "n_speakers",
+      "1"
+    ],
+    [
+      "sample_rate",
+      "22050"
+    ]
+  ],
+  "metadataHex": "72120a0a6d6f64656c5f7479706512047669747372100a07636f6d6d656e741205706970657272110a086c616e6775616765120554616d696c720b0a05766f69636512027461720f0a0a6861735f65737065616b120131720f0a0a6e5f737065616b65727312013172140a0b73616d706c655f7261746512053232303530"
+}
