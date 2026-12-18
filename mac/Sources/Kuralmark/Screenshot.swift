@@ -31,7 +31,12 @@ enum Screenshot {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             view.layoutSubtreeIfNeeded()
             var code: Int32 = 1
-            if let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+            // Twice the size, so the picture is sharp on high-resolution screens.
+            if let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * 2),
+                                          pixelsHigh: Int(view.bounds.height * 2), bitsPerSample: 8,
+                                          samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) {
+                rep.size = view.bounds.size
                 view.cacheDisplay(in: view.bounds, to: rep)
                 if let data = rep.representation(using: .png, properties: [:]) {
                     do {

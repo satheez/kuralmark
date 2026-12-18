@@ -34,11 +34,9 @@ private struct TitleBand: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "waveform")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(.white.opacity(0.18)))
+            Image(nsImage: NSApp.applicationIconImage)
+                .resizable()
+                .frame(width: 52, height: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.t("app.name"))
                     .font(.system(size: 22, weight: .bold))
@@ -106,8 +104,11 @@ private struct EditorToolbar: View {
     var body: some View {
         HStack(spacing: 10) {
             Button { model.openFile() } label: { Label(model.t("editor.open"), systemImage: "doc") }
+                .fixedSize()
             Button { model.paste() } label: { Label(model.t("editor.paste"), systemImage: "doc.on.clipboard") }
+                .fixedSize()
             Button { model.clear() } label: { Label(model.t("editor.clear"), systemImage: "xmark.circle") }
+                .fixedSize()
                 .disabled(model.text.isEmpty)
             Spacer(minLength: 16)
             Picker(model.t("voice.label"), selection: $model.voiceID) {
@@ -115,9 +116,14 @@ private struct EditorToolbar: View {
                     Text(model.t(voice.label) + " · " + model.t(voice.detail)).tag(voice.id)
                 }
             }
-            .frame(maxWidth: 260)
+            .frame(minWidth: 180, maxWidth: 260)
             Text(model.t("speed.label"))
-            Slider(value: $model.speed, in: model.rules.speed.min...model.rules.speed.max, step: model.rules.speed.step)
+                .fixedSize()
+            // No step here: a stepped slider draws a tick for every step. The value is rounded instead.
+            Slider(value: Binding(get: { model.speed }, set: { value in
+                let step = model.rules.speed.step
+                model.speed = (value / step).rounded() * step
+            }), in: model.rules.speed.min...model.rules.speed.max)
                 .frame(width: 140)
             Text(model.speedLabel)
                 .monospacedDigit()
@@ -193,9 +199,7 @@ private struct PlayBar: View {
                 Label(model.playLabel, systemImage: model.playState == .playing ? "pause.fill" : "play.fill")
                     .frame(minWidth: 90)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .tint(Theme.brand)
+            .buttonStyle(GradientButtonStyle())
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(model.voiceMissing || model.playState == .preparing)
 
@@ -239,5 +243,21 @@ private struct PlayBar: View {
                     .disabled(model.voiceMissing)
             }
         }
+    }
+}
+
+/// The Play button: white on the brand gradient, like the Windows app.
+private struct GradientButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 9).fill(Theme.gradient))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+            .contentShape(RoundedRectangle(cornerRadius: 9))
     }
 }
