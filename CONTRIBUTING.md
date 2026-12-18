@@ -42,3 +42,9 @@ Add it to `voices` in `shared/engine.json`, with the Hugging Face repository, a 
 4. The release is saved as a draft. Read it over under **Releases**, then press **Publish release**.
 
 The Release workflow checks that the version, the two version numbers and the changelog agree, builds the Mac app (for Apple silicon and Intel) and the Windows app, and adds both zips with their SHA-256 checksums to a GitHub release.
+
+## Updating the screenshots
+
+The README pictures come from real Mac and Windows machines. On GitHub, open **Actions > Screenshots > Run workflow**. It sets up a voice, opens Kuralmark with `.github/screenshot-text.txt` in English and in Tamil, and puts the pictures on the `screenshots` branch. Copy the ones you want into `docs/screenshots` on `main`.
+
+You can take one yourself too: `Kuralmark --screenshot <text file> <picture.png> [en|ta]` (on a Mac, run the program inside `Kuralmark.app/Contents/MacOS`). A voice has to be set up first.

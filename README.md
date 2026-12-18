@@ -6,7 +6,13 @@ A small, free app for Mac and Windows that reads Tamil text aloud in a natural v
 
 [![Tests](https://github.com/satheez/kuralmark/actions/workflows/ci.yml/badge.svg)](https://github.com/satheez/kuralmark/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-5B21B6.svg)](LICENSE)
-![Mac and Windows](https://img.shields.io/badge/Mac%20%7C%20Windows-0D9488.svg)
+![Mac and Windows](https://img.shields.io/badge/Mac%20%7C%20Windows-E11D48.svg)
+
+![Kuralmark on a Mac, with a Tamil text ready to read](docs/screenshots/mac.png)
+
+| Windows | Mac, in Tamil |
+| --- | --- |
+| ![Kuralmark on Windows](docs/screenshots/windows.png) | ![Kuralmark on a Mac with the Tamil interface](docs/screenshots/mac-tamil.png) |
 
 ## Why
 
@@ -67,7 +73,28 @@ On a Mac, the first MP3 you save also downloads FFmpeg (the MP3 encoder) from [f
 
 ## Building it yourself
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). In short: `./mac/build.sh --run` on a Mac, and `./windows/build.ps1` on Windows.
+You can build and install Kuralmark from the source code instead of downloading a release.
+
+**Mac** (needs Xcode 16 or later, free from the App Store):
+
+```bash
+git clone https://github.com/satheez/kuralmark.git
+cd kuralmark
+./mac/build.sh --install
+```
+
+This runs the tests, builds Kuralmark.app, copies it to Applications and opens it. An app you build yourself opens without the security warning.
+
+**Windows** (needs the [.NET 10 SDK](https://dotnet.microsoft.com/download)), in PowerShell:
+
+```powershell
+git clone https://github.com/satheez/kuralmark.git
+cd kuralmark
+./windows/build.ps1
+./windows/out/x64/Kuralmark.exe
+```
+
+More detail, such as how the code is laid out and how to add a voice, is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
