@@ -11,20 +11,20 @@
         <local:EmptyToVisibleConverter x:Key="WhenEmpty" />
 
         <!-- The colours of the logo -->
-        <Color x:Key="BrandTeal">#0F766E</Color>
-        <Color x:Key="BrandBlue">#2563EB</Color>
-        <Color x:Key="BrandViolet">#7C3AED</Color>
-        <SolidColorBrush x:Key="BrandBrush" Color="#0D9488" />
-        <SolidColorBrush x:Key="BrandSoftBrush" Color="#1F0D9488" />
+        <Color x:Key="BrandOrange">#EA580C</Color>
+        <Color x:Key="BrandRose">#E11D48</Color>
+        <Color x:Key="BrandViolet">#6D28D9</Color>
+        <SolidColorBrush x:Key="BrandBrush" Color="#E11D48" />
+        <SolidColorBrush x:Key="BrandSoftBrush" Color="#1FE11D48" />
         <SolidColorBrush x:Key="DangerBrush" Color="#D13438" />
         <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="{StaticResource BrandTeal}" Offset="0" />
-            <GradientStop Color="{StaticResource BrandBlue}" Offset="0.55" />
+            <GradientStop Color="{StaticResource BrandOrange}" Offset="0" />
+            <GradientStop Color="{StaticResource BrandRose}" Offset="0.55" />
             <GradientStop Color="{StaticResource BrandViolet}" Offset="1" />
         </LinearGradientBrush>
         <LinearGradientBrush x:Key="BrandGradientFlat" StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="{StaticResource BrandTeal}" Offset="0" />
-            <GradientStop Color="{StaticResource BrandBlue}" Offset="0.55" />
+            <GradientStop Color="{StaticResource BrandOrange}" Offset="0" />
+            <GradientStop Color="{StaticResource BrandRose}" Offset="0.55" />
             <GradientStop Color="{StaticResource BrandViolet}" Offset="1" />
         </LinearGradientBrush>
 

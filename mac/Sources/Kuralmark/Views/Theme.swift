@@ -1,14 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// Kuralmark's colours: teal into blue into violet, like the icon.
+/// Kuralmark's colours: orange into rose into violet, like the icon.
 enum Theme {
-    static let teal = Color(red: 15 / 255, green: 118 / 255, blue: 110 / 255)
-    static let blue = Color(red: 37 / 255, green: 99 / 255, blue: 235 / 255)
-    static let violet = Color(red: 124 / 255, green: 58 / 255, blue: 237 / 255)
-    static let brand = Color(red: 13 / 255, green: 148 / 255, blue: 136 / 255)
+    static let orange = Color(red: 234 / 255, green: 88 / 255, blue: 12 / 255)
+    static let rose = Color(red: 225 / 255, green: 29 / 255, blue: 72 / 255)
+    static let violet = Color(red: 109 / 255, green: 40 / 255, blue: 217 / 255)
+    static let brand = Color(red: 225 / 255, green: 29 / 255, blue: 72 / 255)
 
-    static let gradient = LinearGradient(colors: [teal, blue, violet], startPoint: .leading, endPoint: .trailing)
+    static let gradient = LinearGradient(colors: [orange, rose, violet], startPoint: .leading, endPoint: .trailing)
 }
 
 /// A rounded panel used for the setup card and the editor.

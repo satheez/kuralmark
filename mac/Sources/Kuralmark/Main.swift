@@ -12,6 +12,11 @@ enum Main {
             SelfTest.start(folder: URL(fileURLWithPath: folder, isDirectory: true))
             dispatchMain()
         }
+        if let i = args.firstIndex(of: "--screenshot"), i + 2 < args.count {
+            let language = i + 3 < args.count ? args[i + 3] : "en"
+            Screenshot.start(textFile: URL(fileURLWithPath: args[i + 1]), picture: URL(fileURLWithPath: args[i + 2]),
+                             language: language)
+        }
         KuralmarkApp.main()
     }
 }
