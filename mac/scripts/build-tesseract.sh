@@ -103,7 +103,8 @@ if [[ "$(uname)" == "Darwin" ]]; then
     lipo -create "${BUILT[@]}" -output "$LIB"
     install_name_tool -id "@rpath/libtesseract.dylib" "$LIB"
     # Only libraries that come with macOS may be needed.
-    if otool -L "$LIB" | tail -n +2 | grep -v -E '^\s+(/usr/lib/|/System/Library/|@rpath/libtesseract)' | grep -q .; then
+    # (otool lists them under a heading line for each processor, which doesn't start with a space.)
+    if otool -L "$LIB" | grep -E '^\s' | grep -v -E '^\s+(/usr/lib/|/System/Library/|@rpath/libtesseract)' | grep -q .; then
         echo "✗ libtesseract.dylib needs a library that isn't part of macOS:" >&2
         otool -L "$LIB" >&2
         exit 1
