@@ -67,9 +67,10 @@ for ARCH in "${ARCHS[@]}"; do
     if [[ "$(uname)" == "Darwin" ]]; then
         APPLE=(-DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS")
         # Tesseract picks its fast maths (NEON or AVX) from the processor CMake reports, which is the Mac's own
-        # unless told otherwise. Building for the other kind of Mac needs it told.
+        # unless told otherwise. On an Apple silicon Mac, building for Intel needs it told (its checks then run
+        # under Rosetta).
         if [[ "$ARCH" != "$(uname -m)" ]]; then
-            CROSS=(-DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR="$ARCH")
+            CROSS=(-DCMAKE_APPLE_SILICON_PROCESSOR="$ARCH")
         fi
     fi
 
