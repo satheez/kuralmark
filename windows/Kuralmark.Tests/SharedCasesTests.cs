@@ -124,4 +124,25 @@ public class SharedCasesTests
         Assert.Contains("3", strings.T("play.progress", ("current", "3"), ("total", "9")));
         Assert.Equal("Kuralmark", new Strings(files.Strings, "fr").T("app.name"));
     }
+
+    [Fact]
+    public void RecognizedTextRules()
+    {
+        var o = Cases("ocr.json");
+        foreach (var c in o.GetProperty("clean").EnumerateArray())
+            Assert.True(c.GetProperty("text").GetString() == RecognizedText.Clean(c.GetProperty("raw").GetString()!),
+                $"{c.GetProperty("name").GetString()}: got {JsonSerializer.Serialize(RecognizedText.Clean(c.GetProperty("raw").GetString()!))}");
+        foreach (var c in o.GetProperty("pages").EnumerateArray())
+            Assert.Equal(c.GetProperty("text").GetString(),
+                RecognizedText.JoinPages(c.GetProperty("pages").EnumerateArray().Select(x => x.GetString()!)));
+        foreach (var c in o.GetProperty("sinhalaOnly").EnumerateArray())
+            Assert.Equal(c[1].GetBoolean(), RecognizedText.SinhalaOnly(c[0].GetString()!));
+        Assert.Equal(1, RecognizedText.Similarity("அகர முதல", "அகர  முதல"));
+        Assert.Equal(0.75, RecognizedText.Similarity("abcd", "abxd"), 4);
+        Assert.Equal(0, RecognizedText.Similarity("", "a"));
+        Assert.Equal(["tam", "eng"], files.Engine.Ocr.DefaultChoice.Languages);
+        foreach (var choice in files.Engine.Ocr.Choices)
+            foreach (var lang in choice.Languages)
+                Assert.NotNull(files.Engine.Ocr.FileFor(lang));
+    }
 }

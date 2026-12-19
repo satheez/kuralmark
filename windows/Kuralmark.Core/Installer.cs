@@ -8,7 +8,8 @@ public sealed record InstallProgress(string Item, double? Fraction);
 
 /// <summary>Downloads the Tamil pronunciation data and the voices from Hugging Face into Kuralmark's folder,
 /// checks every file against the hash Hugging Face lists for it, and prepares each voice for sherpa-onnx.
-/// The Windows app has the speech engine built in, so it needs nothing else.</summary>
+/// The first time text is read from a picture or PDF, it also downloads the Tesseract language data, checked
+/// against the SHA-256 in engine.json. The Windows app has both engines built in, so it needs nothing else.</summary>
 public sealed class Installer(EngineSpec spec, string home, HttpClient http)
 {
     public string Home { get; } = home;
@@ -18,6 +19,9 @@ public sealed class Installer(EngineSpec spec, string home, HttpClient http)
     const string ReadyFile = ".ready";
 
     public bool EspeakReady => File.Exists(Path.Combine(EspeakFolder, ReadyFile));
+    public string OcrFolder => Path.Combine(Home, "ocr");
+    public bool OcrReady(OcrChoice choice) =>
+        choice.Languages.All(lang => spec.Ocr.FileFor(lang) is { } f && File.Exists(Path.Combine(OcrFolder, f.File)));
     public bool VoiceReady(string id) => File.Exists(Path.Combine(VoiceFolder(id), ReadyFile));
 
     /// <summary>Megabytes still to download before the voice can be used.</summary>
@@ -71,6 +75,22 @@ public sealed class Installer(EngineSpec spec, string home, HttpClient http)
         await File.WriteAllTextAsync(Path.Combine(folder, "tokens.txt"), VoiceFiles.TokensFile(doc.RootElement), ct);
         await using var model = new FileStream(Path.Combine(folder, "model.onnx"), FileMode.Append, FileAccess.Write);
         await model.WriteAsync(VoiceFiles.MetadataBytes(VoiceFiles.Metadata(doc.RootElement)), ct);
+    }
+
+    /// <summary>Downloads the language data a text-reading choice needs, checking each file against its SHA-256.</summary>
+    public async Task InstallOcr(OcrChoice choice, IProgress<InstallProgress>? progress, CancellationToken ct)
+    {
+        var files = choice.Languages
+            .Select(lang => spec.Ocr.FileFor(lang) ?? throw new InvalidDataException($"No text-reading data is listed for {lang}"))
+            .Where(f => !File.Exists(Path.Combine(OcrFolder, f.File)))
+            .ToList();
+        for (var i = 0; i < files.Count; i++)
+        {
+            var f = files[i];
+            var done = i;
+            await Download(spec.Ocr.Url(f), Path.Combine(OcrFolder, f.File), new ExpectedHash("sha256", f.Sha256), f.Size,
+                progress == null ? null : new Progress<double?>(x => progress.Report(new("ocr", (done + (x ?? 0)) / files.Count))), ct);
+        }
     }
 
     public void RemoveVoice(string id)

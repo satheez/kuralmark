@@ -19,6 +19,31 @@ try {
       -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
       -p:DebugType=none -o out/x64
     if ($LASTEXITCODE -ne 0) { throw "The build failed." }
+    if (-not (Test-Path out/x64/ocr/tesseract50.dll)) { throw "The text-reading library (ocr/tesseract50.dll) is missing from the build." }
+
+    # Tesseract needs the Visual C++ runtime. Most PCs have it, but a copy next to it (Microsoft's "local
+    # deployment") means reading text works on the ones that don't. It comes from Visual Studio's redistributable
+    # files when Visual Studio is installed, as it is on GitHub's Windows machines.
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    $crt = $null
+    if (Test-Path $vswhere) {
+        $vs = & $vswhere -latest -products * -property installationPath
+        if ($vs) {
+            $crt = Get-ChildItem (Join-Path $vs "VC\Redist\MSVC") -Directory -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
+                Sort-Object { [version]$_.Name } -Descending |
+                ForEach-Object { Get-ChildItem (Join-Path $_.FullName "x64") -Directory -Filter "Microsoft.VC*.CRT" -ErrorAction SilentlyContinue } |
+                Select-Object -First 1
+        }
+    }
+    if ($crt) {
+        foreach ($dll in "msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll") {
+            Copy-Item (Join-Path $crt.FullName $dll) out/x64/ocr/
+        }
+        Write-Host "→ Added the Visual C++ runtime from $($crt.FullName)"
+    } else {
+        Write-Warning "Visual Studio's Visual C++ runtime files weren't found, so reading text from pictures will need the Visual C++ Redistributable on the PC."
+    }
     Write-Host "✓ Built windows/out/x64/Kuralmark.exe"
 
     if ($Zip) {

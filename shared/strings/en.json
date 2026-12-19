@@ -37,6 +37,7 @@
   "ocr.done": "The text from {name} is in the editor. Scans can have small mistakes, so read it over before saving.",
   "ocr.nothing": "No text was found in {name}.",
   "ocr.sinhala": "Kuralmark reads Tamil aloud. This text is Sinhala, so you can copy it but not play or save it yet.",
+  "ocr.runtime": "Text reading needs the Microsoft Visual C++ Redistributable, which isn't on this computer. Install it from Microsoft's website, then try again.",
   "ocr.choice.tamEng": "Tamil and English",
   "ocr.choice.tam": "Tamil only",
   "ocr.choice.sin": "Sinhala",

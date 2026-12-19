@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Kuralmark.Core</RootNamespace>
+    <!-- TextRecognizer calls Tesseract through function pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <!-- sherpa-onnx 1.12.40 is the last version that reads text with espeak-ng, which the Tamil voices need. -->

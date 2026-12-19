@@ -41,11 +41,9 @@ public partial class App : Application
         window.Closed += (_, _) => { Model.Shutdown(); Shutdown(); };
         MainWindow = window;
         window.Show();
-        // A text file dropped on Kuralmark.exe, or chosen with Open with, opens in the editor.
-        if (args.Length == 1 && File.Exists(args[0]))
-        {
-            try { Model.Text = File.ReadAllText(args[0]); } catch (Exception) { }
-        }
+        // A file dropped on Kuralmark.exe, or chosen with Open with, opens in the editor: text as it is, and
+        // the text in a picture or PDF once it's read.
+        if (args.Length == 1 && File.Exists(args[0])) Model.OpenPath(args[0]);
     }
 
     /// <summary>Opens the main window with the given text and saves a picture of it.</summary>
