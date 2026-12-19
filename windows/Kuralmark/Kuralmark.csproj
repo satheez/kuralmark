@@ -18,7 +18,7 @@
     <!-- Plays the voice and makes MP3s with Windows' own Media Foundation encoder. MIT licence. -->
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
-    <!-- Only for its Tesseract 5.2.0 and Leptonica DLLs (Apache 2.0 and BSD), which read text in pictures and PDFs.
+    <!-- Only for its Tesseract 5.0 and Leptonica 1.82 DLLs (Apache 2.0 and BSD), which read text in pictures and PDFs.
          Kuralmark calls them itself (Kuralmark.Core/TextRecognizer.cs), so the package's own .NET code isn't used. -->
     <PackageReference Include="Tesseract" Version="5.2.0" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
