@@ -23,8 +23,24 @@ public sealed record HubLinks(string Api, string File)
         File.Replace("{repo}", repo).Replace("{revision}", revision).Replace("{path}", path);
 }
 
-/// <summary>shared/engine.json: where the engine, the voices and the pronunciation data come from.</summary>
-public sealed record EngineSpec(int Version, EngineInfo Engine, EspeakInfo Espeak, List<VoiceInfo> Voices, HubLinks Hub)
+public sealed record OcrFile(string Language, string File, string Sha256, long Size);
+public sealed record OcrChoice(string Id, string Label, bool Default)
+{
+    /// <summary>The Tesseract languages, like ["tam", "eng"] for "tam+eng".</summary>
+    public string[] Languages => Id.Split('+');
+}
+
+/// <summary>Reading text from pictures and PDFs: the Tesseract language data and the language choices.</summary>
+public sealed record OcrInfo(string Name, string Data, int Dpi, int MaxSide, List<OcrFile> Files, List<OcrChoice> Choices)
+{
+    public OcrChoice DefaultChoice => Choices.FirstOrDefault(c => c.Default) ?? Choices[0];
+    public OcrChoice Choice(string id) => Choices.FirstOrDefault(c => c.Id == id) ?? DefaultChoice;
+    public OcrFile? FileFor(string language) => Files.FirstOrDefault(f => f.Language == language);
+    public string Url(OcrFile file) => Data.Replace("{file}", file.File);
+}
+
+/// <summary>shared/engine.json: where the engine, the voices, the pronunciation data and the text-reading data come from.</summary>
+public sealed record EngineSpec(int Version, EngineInfo Engine, EspeakInfo Espeak, List<VoiceInfo> Voices, HubLinks Hub, OcrInfo Ocr)
 {
     public VoiceInfo DefaultVoice => Voices.FirstOrDefault(v => v.Default) ?? Voices[0];
     public VoiceInfo Voice(string id) => Voices.FirstOrDefault(v => v.Id == id) ?? DefaultVoice;

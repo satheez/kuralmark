@@ -120,4 +120,24 @@ final class SharedCasesTests: XCTestCase {
         XCTAssertTrue(strings.t("play.progress", ["current": "3", "total": "9"]).contains("3"))
         XCTAssertEqual(Strings(table: files.strings, language: "fr").t("app.name"), "Kuralmark")
     }
+
+    func testRecognizedText() throws {
+        let c = try json("ocr.json") as! [String: Any]
+        for case let x as [String: Any] in c["clean"] as! [Any] {
+            XCTAssertEqual(RecognizedText.clean(x["raw"] as! String), x["text"] as! String, x["name"] as! String)
+        }
+        for case let x as [String: Any] in c["pages"] as! [Any] {
+            XCTAssertEqual(RecognizedText.joinPages(x["pages"] as! [String]), x["text"] as! String, x["name"] as! String)
+        }
+        for case let x as [Any] in c["sinhalaOnly"] as! [Any] {
+            XCTAssertEqual(RecognizedText.sinhalaOnly(x[0] as! String), x[1] as! Bool, x[0] as! String)
+        }
+        XCTAssertEqual(RecognizedText.similarity("அகர முதல", "அகர  முதல"), 1)
+        XCTAssertEqual(RecognizedText.similarity("abcd", "abxd"), 0.75, accuracy: 0.0001)
+        XCTAssertEqual(RecognizedText.similarity("", "a"), 0)
+        XCTAssertEqual(files.engine.ocr.defaultChoice.languages, ["tam", "eng"])
+        for choice in files.engine.ocr.choices {
+            for language in choice.languages { XCTAssertNotNil(files.engine.ocr.file(for: language), choice.id) }
+        }
+    }
 }

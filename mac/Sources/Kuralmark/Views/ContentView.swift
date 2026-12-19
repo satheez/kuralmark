@@ -19,6 +19,7 @@ struct ContentView: View {
                 VStack(spacing: 14) {
                     EditorToolbar()
                     if model.voiceMissing { VoiceMissingBar() }
+                    if model.isReading { ReadingBar() }
                     TextArea()
                     PlayBar()
                 }
@@ -105,6 +106,8 @@ private struct EditorToolbar: View {
         HStack(spacing: 10) {
             Button { model.openFile() } label: { Label(model.t("editor.open"), systemImage: "doc") }
                 .fixedSize()
+                .disabled(model.isReading)
+                .help(model.t("editor.kinds"))
             Button { model.paste() } label: { Label(model.t("editor.paste"), systemImage: "doc.on.clipboard") }
                 .fixedSize()
             Button { model.clear() } label: { Label(model.t("editor.clear"), systemImage: "xmark.circle") }
@@ -151,6 +154,33 @@ private struct VoiceMissingBar: View {
     }
 }
 
+/// While text is read from a picture or PDF: which page, and a way to stop.
+private struct ReadingBar: View {
+    @EnvironmentObject var model: AppModel
+    @EnvironmentObject var setup: Setup
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "text.viewfinder")
+                .foregroundStyle(Theme.brand)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(model.readingMessage)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if let fraction = model.readingFraction {
+                    ProgressView(value: fraction)
+                } else {
+                    ProgressView().progressViewStyle(.linear)
+                }
+            }
+            Spacer()
+            Button(model.t("save.cancel")) { model.cancelReading() }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.brand.opacity(0.1)))
+    }
+}
+
 private struct TextArea: View {
     @EnvironmentObject var model: AppModel
 
@@ -182,6 +212,11 @@ private struct TextArea: View {
                     Text(model.error)
                         .font(.callout)
                         .foregroundStyle(.red)
+                        .multilineTextAlignment(.trailing)
+                } else if !model.notice.isEmpty {
+                    Text(model.notice)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
                 }
             }

@@ -10,6 +10,8 @@ public sealed class AppSettings
     public string Voice { get; set; } = "";
     public double Speed { get; set; } = 1.0;
     public string SaveFolder { get; set; } = "";
+    /// <summary>The language of the text in pictures and PDFs, a Tesseract choice like "tam+eng".</summary>
+    public string OcrLanguage { get; set; } = "";
 
     static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 

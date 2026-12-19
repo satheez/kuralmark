@@ -2,7 +2,9 @@
   <!-- The Windows app: WPF with the Fluent look, on .NET 10. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- The Windows 10 version is for Windows.Data.Pdf, which draws PDF pages for reading their text. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <AssemblyName>Kuralmark</AssemblyName>
@@ -16,6 +18,15 @@
     <!-- Plays the voice and makes MP3s with Windows' own Media Foundation encoder. MIT licence. -->
     <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <!-- Only for its Tesseract 5.0 and Leptonica 1.82 DLLs (Apache 2.0 and BSD), which read text in pictures and PDFs.
+         Kuralmark calls them itself (Kuralmark.Core/TextRecognizer.cs), so the package's own .NET code isn't used. -->
+    <PackageReference Include="Tesseract" Version="5.2.0" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- They sit in an ocr folder next to Kuralmark.exe, outside the single file, so Windows finds Leptonica beside Tesseract.
+         build.ps1 adds the Visual C++ runtime DLLs they need there too. -->
+    <Content Include="$(PkgTesseract)\x64\*.dll" Link="ocr\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\AppIcon.png" />

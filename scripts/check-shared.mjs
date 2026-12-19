@@ -246,6 +246,32 @@ export function hubExpected(entry) {
   return { algorithm: "git-sha1", value: entry.oid };
 }
 
+// ---- Text read from pictures and PDFs ------------------------------------------
+
+// Tesseract puts U+200C after every Tamil pulli (U+0BCD); it goes. Lines of a paragraph join with a space,
+// blank lines (and page breaks) keep paragraphs apart, and spaces, tabs and no-break spaces shrink to one.
+export function cleanRecognized(raw) {
+  const s = raw.replace(/\r\n?/g, "\n").replace(/\f/g, "\n\n").replace(/\u0BCD\u200C/g, "\u0BCD");
+  const paragraphs = [];
+  let current = [];
+  for (const line of s.split("\n")) {
+    const tidy = line.replace(/[ \t\u00A0]+/g, " ").trim();
+    if (tidy === "") { if (current.length) paragraphs.push(current.join(" ")); current = []; }
+    else current.push(tidy);
+  }
+  if (current.length) paragraphs.push(current.join(" "));
+  return paragraphs.join("\n\n");
+}
+
+export function joinPages(pages) {
+  return pages.map(cleanRecognized).filter((p) => p !== "").join("\n\n");
+}
+
+// Sinhala letters and no Tamil ones: Kuralmark shows such text but can't read it aloud.
+export function sinhalaOnly(text) {
+  return /[\u0D80-\u0DFF]/u.test(text) && !/[\u0B80-\u0BFF]/u.test(text);
+}
+
 // ---- Run --------------------------------------------------------------------
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
@@ -254,7 +280,7 @@ if (isMain) run();
 function run() {
 if (process.argv[2] === "--print") {
   const what = process.argv[3], arg = process.argv.slice(4).join(" ");
-  const fns = { chunks, filename: suggestFileName, estimate: (t) => estimateSeconds(t, 1) };
+  const fns = { chunks, filename: suggestFileName, estimate: (t) => estimateSeconds(t, 1), clean: cleanRecognized };
   console.log(JSON.stringify(fns[what](arg), null, 2));
   process.exit(0);
 }
@@ -282,6 +308,19 @@ for (const v of engine.voices) {
   check(/^[0-9a-f]{40}$/.test(v.revision), `voice ${v.id} is pinned to a revision`);
   check(v.config === v.model + ".json", `voice ${v.id} config sits next to its model`);
 }
+const ocr = engine.ocr;
+check(ocr.data.startsWith("https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/") && ocr.data.includes("{file}"), "text-reading data comes from tessdata_fast");
+check(!/\/(main|master)\//.test(ocr.data), "text-reading data is pinned to a tag");
+for (const f of ocr.files) {
+  check(/^[0-9a-f]{64}$/.test(f.sha256) && f.size > 0, `${f.file} has a SHA-256 and a size`);
+  check(f.file === f.language + ".traineddata", `${f.file} is named after its language`);
+}
+check(ocr.choices.filter((c) => c.default).length === 1, "exactly one default text-reading language");
+for (const c of ocr.choices) {
+  check(c.label in en, `text-reading choice ${c.id} has its string`);
+  for (const lang of c.id.split("+")) check(ocr.files.some((f) => f.language === lang), `text-reading choice ${c.id} has ${lang} data`);
+}
+check(ocr.dpi >= 150 && ocr.maxSide >= 2000, "text-reading resolution and size limit are set");
 check(engine.hub.api.includes("{repo}") && engine.hub.file.includes("{revision}"), "hub links have placeholders");
 
 // Cases
@@ -309,6 +348,13 @@ for (const c of audio.header) check(wavHeader(c.sampleRate, c.samples).toString(
 const hub = load("shared/tests/hub.json");
 for (const c of hub.blobs) check(gitBlobSha1(Buffer.from(c.text, "utf8")) === c.sha1, `git blob sha1 of ${JSON.stringify(c.text)} = ${gitBlobSha1(Buffer.from(c.text, "utf8"))}`);
 for (const c of hub.entries) check(same(hubExpected(c.entry), c.expected), `hub entry ${c.entry.path}: ${JSON.stringify(hubExpected(c.entry))}`);
+
+const ocrCases = load("shared/tests/ocr.json");
+for (const c of ocrCases.clean) check(cleanRecognized(c.raw) === c.text, `cleanRecognized: ${c.name}\n   got ${JSON.stringify(cleanRecognized(c.raw))}`);
+for (const c of ocrCases.pages) check(joinPages(c.pages) === c.text, `joinPages: ${c.name}\n   got ${JSON.stringify(joinPages(c.pages))}`);
+for (const c of ocrCases.sinhalaOnly) check(sinhalaOnly(c[0]) === c[1], `sinhalaOnly(${JSON.stringify(c[0])}) = ${sinhalaOnly(c[0])}`);
+const samplePages = load("shared/tests/ocr/pages.json").pages;
+check(samplePages.length === 2 && samplePages.every((p) => /[\u0B80-\u0BFF]/u.test(p)), "the sample pages hold Tamil text");
 
 if (failures) { console.error(`\n${failures} failed, ${passed} passed`); process.exit(1); }
 console.log(`shared files OK (${passed} checks)`);

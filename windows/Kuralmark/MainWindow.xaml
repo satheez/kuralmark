@@ -55,24 +55,39 @@
                 </StackPanel>
             </Border>
 
-            <!-- Another voice was chosen that isn't downloaded yet -->
-            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,10" Visibility="{Binding NeedsVoice, Converter={StaticResource Visible}}">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Margin="0" Command="{Binding DownloadCommand}"
-                            Content="{Binding L[voice.download]}" Visibility="{Binding IsDownloading, Converter={StaticResource NotVisible}}" />
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding VoiceMissing}" TextWrapping="Wrap" />
-                        <StackPanel Visibility="{Binding IsDownloading, Converter={StaticResource Visible}}" Margin="0,6,12,0">
-                            <ProgressBar Height="5" Value="{Binding DownloadPercent, Mode=OneWay}" IsIndeterminate="{Binding DownloadIndeterminate, Mode=OneWay}" />
-                            <TextBlock Text="{Binding DownloadStatus}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+            <StackPanel Grid.Row="1">
+                <!-- Another voice was chosen that isn't downloaded yet -->
+                <Border Style="{StaticResource Card}" Padding="14,10" Visibility="{Binding NeedsVoice, Converter={StaticResource Visible}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Margin="0" Command="{Binding DownloadCommand}"
+                                Content="{Binding L[voice.download]}" Visibility="{Binding IsDownloading, Converter={StaticResource NotVisible}}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding VoiceMissing}" TextWrapping="Wrap" />
+                            <StackPanel Visibility="{Binding IsDownloading, Converter={StaticResource Visible}}" Margin="0,6,12,0">
+                                <ProgressBar Height="5" Value="{Binding DownloadPercent, Mode=OneWay}" IsIndeterminate="{Binding DownloadIndeterminate, Mode=OneWay}" />
+                                <TextBlock Text="{Binding DownloadStatus}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+                    </DockPanel>
+                </Border>
+
+                <!-- Reading the text in a picture or PDF -->
+                <Border Style="{StaticResource Card}" Padding="14,10" Visibility="{Binding IsReading, Converter={StaticResource Visible}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource SoftButton}" Margin="12,0,0,0"
+                                Content="{Binding L[save.cancel]}" Command="{Binding CancelReadingCommand}" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ReadingStatus}" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource TamilFont}" />
+                            <ProgressBar Height="5" Margin="0,6,0,0" Value="{Binding ReadingPercent, Mode=OneWay}"
+                                         IsIndeterminate="{Binding ReadingIndeterminate, Mode=OneWay}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </StackPanel>
 
             <!-- Open, paste and clear; voice and speed -->
             <DockPanel Grid.Row="2" Margin="0,0,0,12" LastChildFill="False">
-                <Button Style="{StaticResource SoftButton}" Command="{Binding OpenCommand}">
+                <Button Style="{StaticResource SoftButton}" Command="{Binding OpenCommand}" ToolTip="{Binding L[editor.kinds]}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE8E5;" Style="{StaticResource Glyph}" Margin="0,0,8,0" />
                         <TextBlock Text="{Binding L[editor.open]}" />
@@ -126,7 +141,12 @@
 
             <DockPanel Grid.Row="4" Margin="4,8,4,0">
                 <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Style="{StaticResource Caption}" />
-                <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" Margin="0,0,16,0" />
+                <StackPanel Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Error}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap"
+                               Visibility="{Binding Error, Converter={StaticResource NotEmpty}}" />
+                    <TextBlock Text="{Binding Notice}" Style="{StaticResource Caption}" TextWrapping="Wrap" FontFamily="{StaticResource TamilFont}"
+                               Visibility="{Binding Notice, Converter={StaticResource NotEmpty}}" />
+                </StackPanel>
             </DockPanel>
         </Grid>
 

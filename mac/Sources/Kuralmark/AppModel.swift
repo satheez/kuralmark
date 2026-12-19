@@ -15,9 +15,17 @@ final class AppModel: ObservableObject {
     private let player = Player()
     private var speakers: [String: Speaker] = [:]
     private var saveTask: Task<Void, Never>?
+    private var readTask: Task<Void, Never>?
     private let defaults = UserDefaults.standard
 
-    @Published var text = "" { didSet { if text != oldValue { error = "" } } }
+    @Published var text = "" { didSet { if text != oldValue { error = ""; notice = "" } } }
+    /// The language of the text in pictures and PDFs (a Tesseract choice like "tam+eng").
+    @Published var ocrChoiceID: String { didSet { defaults.set(ocrChoiceID, forKey: "ocrLanguage") } }
+    @Published private(set) var isReading = false
+    @Published private(set) var readingStatus = ""
+    @Published private(set) var readingFraction: Double?
+    /// A note under the editor that isn't an error, like where read text came from.
+    @Published var notice = ""
     @Published var language: String { didSet { defaults.set(language, forKey: "language") } }
     @Published var voiceID: String { didSet { defaults.set(voiceID, forKey: "voice"); stop() } }
     @Published var speed: Double { didSet { defaults.set(speed, forKey: "speed") } }
@@ -39,6 +47,7 @@ final class AppModel: ObservableObject {
         let systemTamil = Locale.preferredLanguages.first?.hasPrefix("ta") == true
         language = defaults.string(forKey: "language") ?? (systemTamil ? "ta" : "en")
         voiceID = files.engine.voice(id: defaults.string(forKey: "voice") ?? "").id
+        ocrChoiceID = files.engine.ocr.choice(id: defaults.string(forKey: "ocrLanguage") ?? "").id
         let saved = defaults.double(forKey: "speed")
         speed = TextRulesEngine.clampSpeed(saved == 0 ? files.text.speed.default : saved, files.text)
     }
@@ -106,13 +115,17 @@ final class AppModel: ObservableObject {
 
     func openFile() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.plainText, .text]
+        panel.allowedContentTypes = [.plainText, .text, .image, .pdf]
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
         open(url)
     }
 
     func open(_ url: URL) {
+        if TextReader.canRead(url) {
+            readText(in: url)
+            return
+        }
         do {
             var encoding = String.Encoding.utf8
             text = try String(contentsOf: url, usedEncoding: &encoding)
@@ -121,6 +134,73 @@ final class AppModel: ObservableObject {
                 self.error = t("error.open", ["error": e.localizedDescription])
             }
         }
+    }
+
+    var ocrChoice: EngineSpec.Ocr.Choice { files.engine.ocr.choice(id: ocrChoiceID) }
+
+    /// Reads the text in a picture or PDF into the editor, downloading the language data the first time.
+    func readText(in url: URL) {
+        guard !isReading else { return }
+        stop()
+        let name = url.lastPathComponent
+        let choice = ocrChoice
+        let ocr = files.engine.ocr
+        let dataFolder = setup.ocrFolder
+        error = ""
+        notice = ""
+        isReading = true
+        readingFraction = nil
+        readingStatus = t("ocr.reading", ["name": name])
+        readTask = Task {
+            defer {
+                isReading = false
+                readingStatus = ""
+                readTask = nil
+            }
+            do {
+                if !setup.ocrReady(choice) {
+                    readingStatus = t("setup.downloading", ["item": t("item.ocr"), "percent": "0"])
+                    try await setup.installOcr(choice)
+                    readingStatus = t("ocr.reading", ["name": name])
+                }
+                let worker = Task.detached(priority: .userInitiated) { () throws -> String in
+                    let reader = try TextReader(languages: choice.id, dataFolder: dataFolder, dpi: ocr.dpi, maxSide: ocr.maxSide)
+                    return try reader.read(url) { page, pages in
+                        Task { @MainActor [weak self] in
+                            guard let self, self.isReading, pages > 1 else { return }
+                            self.readingFraction = Double(page) / Double(pages)
+                            self.readingStatus = self.t("ocr.page", ["current": String(page + 1), "total": String(pages), "name": name])
+                        }
+                    }
+                }
+                // Cancel stops the reading between pages.
+                let read = try await withTaskCancellationHandler {
+                    try await worker.value
+                } onCancel: {
+                    worker.cancel()
+                }
+                try Task.checkCancellation()
+                if read.isEmpty {
+                    error = t("ocr.nothing", ["name": name])
+                } else {
+                    text = read
+                    notice = RecognizedText.sinhalaOnly(read) ? t("ocr.sinhala") : t("ocr.done", ["name": name])
+                }
+            } catch is CancellationError {
+            } catch {
+                self.error = t("error.ocr", ["name": name, "error": error.localizedDescription])
+            }
+        }
+    }
+
+    func cancelReading() {
+        readTask?.cancel()
+    }
+
+    /// While the language data downloads, what Setup says; otherwise which page is being read.
+    var readingMessage: String {
+        if case .working(let item, _) = setup.status, item == "ocr" { return setupMessage }
+        return readingStatus
     }
 
     func paste() {
@@ -133,6 +213,10 @@ final class AppModel: ObservableObject {
     }
 
     private func readableParts() -> [Chunk]? {
+        if RecognizedText.sinhalaOnly(text) {
+            error = t("ocr.sinhala")
+            return nil
+        }
         let parts = TextRulesEngine.chunks(text, rules)
         if parts.isEmpty {
             error = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? t("error.empty") : t("error.noLetters")

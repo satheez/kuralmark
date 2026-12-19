@@ -6,6 +6,7 @@
 build/
 Package.resolved
 .swiftpm/
+mac/.deps/
 xcuserdata/
 *.xcodeproj/
 DerivedData/

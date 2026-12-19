@@ -48,6 +48,21 @@ struct SettingsView: View {
                 Button(model.t("settings.folder")) { model.openDataFolder() }
             }
 
+            Section {
+                Picker(model.t("settings.ocr"), selection: $model.ocrChoiceID) {
+                    ForEach(model.files.engine.ocr.choices) { choice in
+                        Text(model.t(choice.label)).tag(choice.id)
+                    }
+                }
+                .labelsHidden()
+                Text(model.t("settings.ocr.detail"))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text(model.t("settings.ocr"))
+            }
+
             Section(model.t("settings.about")) {
                 Text(model.t("settings.version", ["version": version]))
                 Text(model.t("credits.body"))
@@ -67,6 +82,6 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 520)
-        .frame(minHeight: 460)
+        .frame(minHeight: 560)
     }
 }
