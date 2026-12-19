@@ -53,12 +53,18 @@ jobs:
         env:
           TAG: ${{ needs.version.outputs.tag }}
 
+      - uses: actions/cache@v4
+        with:
+          path: mac/.deps
+          key: tesseract-${{ runner.os }}-${{ hashFiles('mac/scripts/build-tesseract.sh') }}
+
       - name: Test, and build for Apple silicon and Intel
         env:
           KURALMARK_UNIVERSAL: "1"
         run: |
           bash mac/build.sh --zip
           lipo -archs mac/build/Kuralmark.app/Contents/MacOS/Kuralmark
+          lipo -archs mac/build/Kuralmark.app/Contents/Frameworks/libtesseract.dylib
           codesign --verify --deep --strict mac/build/Kuralmark.app
           cd dist && shasum -a 256 "Kuralmark-$V-mac.zip" > "Kuralmark-$V-mac.zip.sha256"
 

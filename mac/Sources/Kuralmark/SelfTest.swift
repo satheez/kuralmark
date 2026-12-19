@@ -1,8 +1,10 @@
+import CTesseract
 import Foundation
 import KuralmarkCore
 
 /// `Kuralmark --self-test <folder>`: downloads the speech engine, the pronunciation data and the default voice
-/// into a fresh folder (or KURALMARK_HOME), reads a Tamil sentence, and saves it as WAV and MP3.
+/// into a fresh folder (or KURALMARK_HOME), reads a Tamil sentence, and saves it as WAV and MP3. When
+/// KURALMARK_OCR_SAMPLES names shared/tests/ocr, it also reads the text in scan.png and scan.pdf there.
 /// Writes self-test.log into the folder and exits 0 when every step worked.
 @MainActor
 enum SelfTest {
@@ -68,7 +70,36 @@ enum SelfTest {
         let mp3 = folder.appendingPathComponent("self-test.mp3")
         try await Exporter.save(speaker: speaker, parts: parts, speed: 1, to: mp3, mp3: setup.ffmpeg) { _ in }
         note("✓ MP3 saved: \(size(mp3)) bytes")
+
+        if let samples = ProcessInfo.processInfo.environment["KURALMARK_OCR_SAMPLES"], !samples.isEmpty {
+            return try await readPictures(URL(fileURLWithPath: samples, isDirectory: true), files: files, setup: setup)
+        }
+        note("- text from pictures not checked (KURALMARK_OCR_SAMPLES isn't set)")
         return 0
+    }
+
+    /// Downloads the default text-reading data, then reads a picture and a two-page PDF and compares the
+    /// text with the words on the pages.
+    private static func readPictures(_ samples: URL, files: SharedFiles, setup: Setup) async throws -> Int32 {
+        let ocr = files.engine.ocr
+        let choice = ocr.defaultChoice
+        try await setup.installOcr(choice)
+        note("✓ text-reading data for \(choice.id) is installed")
+        let reader = try TextReader(languages: choice.id, dataFolder: setup.ocrFolder, dpi: ocr.dpi, maxSide: ocr.maxSide)
+        note("✓ Tesseract \(String(cString: ko_version())) loaded")
+        struct Pages: Decodable { let pages: [String] }
+        let pages = try JSONDecoder().decode(Pages.self, from: Data(contentsOf: samples.appendingPathComponent("pages.json"))).pages
+        var code: Int32 = 0
+        for (file, expected) in [("scan.png", pages[0]), ("scan.pdf", pages.joined(separator: "\n\n"))] {
+            let started = Date()
+            let text = try reader.read(samples.appendingPathComponent(file)) { _, _ in }
+            let score = RecognizedText.similarity(text, expected)
+            note(String(format: "%@ %@: %.1f%% the same as the page, %.1f s", score >= 0.9 ? "✓" : "✗", file,
+                        score * 100, Date().timeIntervalSince(started)))
+            note("  " + text.replacingOccurrences(of: "\n", with: "\n  "))
+            if score < 0.9 { code = 1 }
+        }
+        return code
     }
 
     private static func size(_ url: URL) -> Int {

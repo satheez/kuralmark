@@ -10,6 +10,8 @@
 #   KURALMARK_VERSION=1.2.0 the version shown in the app (default: the one in Resources/Info.plist)
 #   SKIP_TESTS=1            don't run the tests first
 #
+# It also builds Tesseract (for reading text from pictures and PDFs) into the app, the first time from its
+# source code; that needs CMake (brew install cmake) and takes a few minutes. The result is kept in .deps/.
 # The app is signed ad-hoc ("-"). It isn't notarised, so the first open needs right-click > Open
 # (or System Settings > Privacy & Security > Open Anyway). See the README.
 
@@ -21,12 +23,16 @@ BUILD_DIR="build"
 APP="$BUILD_DIR/$APP_NAME.app"
 
 ARCH_FLAGS=()
-if [[ "${KURALMARK_UNIVERSAL:-}" == "1" ]]; then ARCH_FLAGS=(--arch arm64 --arch x86_64); fi
+OCR_ARCHS=("$(uname -m)")
+if [[ "${KURALMARK_UNIVERSAL:-}" == "1" ]]; then ARCH_FLAGS=(--arch arm64 --arch x86_64); OCR_ARCHS=(arm64 x86_64); fi
+OCR_DIR=".deps/tesseract-$(IFS=-; echo "${OCR_ARCHS[*]}")"
 
 if [[ "${SKIP_TESTS:-}" != "1" ]]; then
     echo "→ Testing (the cases in shared/tests)…"
     swift test
 fi
+
+bash scripts/build-tesseract.sh "$OCR_DIR" "${OCR_ARCHS[@]}"
 
 echo "→ Compiling (release)…"
 swift build -c release --product "$APP_NAME" ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}
@@ -34,8 +40,9 @@ BIN_DIR="$(swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"} --show-bin
 
 echo "→ Assembling $APP"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
 cp "$BIN_DIR/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
+cp "$OCR_DIR/libtesseract.dylib" "$APP/Contents/Frameworks/libtesseract.dylib"
 cp -X Resources/Info.plist "$APP/Contents/Info.plist"
 if [[ -n "${KURALMARK_VERSION:-}" ]]; then
     /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $KURALMARK_VERSION" "$APP/Contents/Info.plist"

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Where Kuralmark gets what it needs on first launch. The speech engine (sherpa-onnx 1.12.40, the last version that reads text with espeak-ng) comes from PyPI, pinned to one file and its SHA-256. The voices and the Tamil pronunciation data come from Hugging Face at a fixed revision, and each file is checked against the SHA-256 (or git hash) that Hugging Face lists for it. The Windows app has the engine built in, so only the Mac app downloads it.",
+  "note": "Where Kuralmark gets what it needs on first launch. The speech engine (sherpa-onnx 1.12.40, the last version that reads text with espeak-ng) comes from PyPI, pinned to one file and its SHA-256. The voices and the Tamil pronunciation data come from Hugging Face at a fixed revision, and each file is checked against the SHA-256 (or git hash) that Hugging Face lists for it. The Windows app has the engine built in, so only the Mac app downloads it. Reading text from pictures and PDFs uses Tesseract with the tessdata_fast language data (Apache 2.0), downloaded the first time it is needed from the tessdata_fast repository at its 4.1.0 tag and checked against the SHA-256 listed here. The Mac app builds Tesseract 5.5.5 into the app; the Windows app has Tesseract 5.2.0 built in.",
   "engine": {
     "name": "sherpa-onnx",
     "version": "1.12.40",
@@ -81,5 +81,48 @@
       "asset": "ffmpeg.zip",
       "executable": "ffmpeg"
     }
+  },
+  "ocr": {
+    "name": "Tesseract",
+    "data": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/{file}",
+    "dpi": 300,
+    "maxSide": 6000,
+    "files": [
+      {
+        "language": "tam",
+        "file": "tam.traineddata",
+        "sha256": "d02fbec24be4b07e32e80d0ccfc3b6b67a3c5d61c9d0a7c8532677990912c6ec",
+        "size": 3237963
+      },
+      {
+        "language": "eng",
+        "file": "eng.traineddata",
+        "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+        "size": 4113088
+      },
+      {
+        "language": "sin",
+        "file": "sin.traineddata",
+        "sha256": "bc75c6df2375a30c9f7e759fa7d4b58ae3ecf9ce72668a702d01acb13e551422",
+        "size": 1727413
+      }
+    ],
+    "choices": [
+      {
+        "id": "tam+eng",
+        "label": "ocr.choice.tamEng",
+        "default": true
+      },
+      {
+        "id": "tam",
+        "label": "ocr.choice.tam",
+        "default": false
+      },
+      {
+        "id": "sin",
+        "label": "ocr.choice.sin",
+        "default": false
+      }
+    ]
   }
 }

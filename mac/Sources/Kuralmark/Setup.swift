@@ -4,7 +4,8 @@ import KuralmarkCore
 /// Downloads what Kuralmark needs on first launch into its own folder, checking every file:
 /// - the sherpa-onnx speech engine (from PyPI, pinned to one file and its SHA-256),
 /// - the Tamil pronunciation data and the voices (from Hugging Face, each file against the hash listed there),
-/// - FFmpeg, the first time an MP3 is saved (against the SHA-256 its publisher posts).
+/// - FFmpeg, the first time an MP3 is saved (against the SHA-256 its publisher posts),
+/// - the Tesseract language data, the first time text is read from a picture or PDF (against the SHA-256 in engine.json).
 @MainActor
 final class Setup: ObservableObject {
     enum Status: Equatable {
@@ -45,6 +46,12 @@ final class Setup: ObservableObject {
     func voiceReady(_ id: String) -> Bool { ready(voiceFolder(id)) }
     var anyVoiceReady: Bool { spec.voices.contains { voiceReady($0.id) } }
     var ffmpegReady: Bool { FileManager.default.isExecutableFile(atPath: ffmpeg.path) }
+    var ocrFolder: URL { home.appendingPathComponent("ocr", isDirectory: true) }
+    func ocrReady(_ choice: EngineSpec.Ocr.Choice) -> Bool {
+        choice.languages.allSatisfy { lang in
+            spec.ocr.file(for: lang).map { FileManager.default.fileExists(atPath: ocrFolder.appendingPathComponent($0.file).path) } ?? false
+        }
+    }
     var isWorking: Bool { if case .working = status { return true } else { return false } }
 
     /// Everything a voice needs that isn't on this Mac yet, in megabytes.
@@ -101,6 +108,30 @@ final class Setup: ObservableObject {
         }
         Paths.ensure(engineFolder)
         try Self.place(found, at: ffmpeg)
+        revision += 1
+    }
+
+    /// Downloads the language data a text-reading choice needs, checking each file against its SHA-256.
+    func installOcr(_ choice: EngineSpec.Ocr.Choice) async throws {
+        let missing = try choice.languages.map { lang -> EngineSpec.Ocr.DataFile in
+            guard let file = spec.ocr.file(for: lang) else { throw AppError.message("No text-reading data is listed for \(lang).") }
+            return file
+        }.filter { !FileManager.default.fileExists(atPath: ocrFolder.appendingPathComponent($0.file).path) }
+        if missing.isEmpty { return }
+        defer { if case .working = status { status = .idle } }
+        Paths.ensure(ocrFolder)
+        for file in missing {
+            guard let url = URL(string: spec.ocr.url(for: file)) else { throw AppError.message("Bad address for \(file.file).") }
+            let download = try await self.download(url, item: "ocr")
+            defer { try? FileManager.default.removeItem(at: download) }
+            let actual = try await Task.detached { try Hub.sha256(of: download) }.value
+            guard actual == file.sha256.lowercased() else {
+                throw AppError.message("\(file.file) didn't match its checksum, so it wasn't used.")
+            }
+            let target = ocrFolder.appendingPathComponent(file.file)
+            try? FileManager.default.removeItem(at: target)
+            try FileManager.default.moveItem(at: download, to: target)
+        }
         revision += 1
     }
 

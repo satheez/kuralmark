@@ -1,0 +1,83 @@
+{
+  "note": "How text read from a picture or PDF is tidied before it goes into the editor. Tesseract puts an invisible joiner (U+200C) after every Tamil pulli, which is dropped. The lines of a paragraph are joined with a space, so a printed line break doesn't become a pause, and paragraphs stay apart. Pages are joined like paragraphs. sinhalaOnly says whether text has Sinhala letters and no Tamil ones, which Kuralmark can show but not read aloud.",
+  "clean": [
+    {
+      "name": "The joiner after a Tamil pulli goes",
+      "raw": "தமிழ்‌ மொழிக்‌",
+      "text": "தமிழ் மொழிக்"
+    },
+    {
+      "name": "Lines of a paragraph join and blank lines keep paragraphs apart",
+      "raw": "அகர முதல\nஎழுத்தெல்லாம் ஆதி\n\nபுதிய பத்தி\n",
+      "text": "அகர முதல எழுத்தெல்லாம் ஆதி\n\nபுதிய பத்தி"
+    },
+    {
+      "name": "Windows line endings, tabs, no-break spaces and a page break",
+      "raw": "  ஒன்று \r\n  இரண்டு\t\tமூன்று  நான்கு \f",
+      "text": "ஒன்று இரண்டு மூன்று நான்கு"
+    },
+    {
+      "name": "Several blank lines and lines of spaces count as one break",
+      "raw": "ஒன்று\n\n\n   \nஇரண்டு\r\n\r\nமூன்று",
+      "text": "ஒன்று\n\nஇரண்டு\n\nமூன்று"
+    },
+    {
+      "name": "A page break inside the text starts a new paragraph",
+      "raw": "முதல் பக்கம்\fஇரண்டாம் பக்கம்",
+      "text": "முதல் பக்கம்\n\nஇரண்டாம் பக்கம்"
+    },
+    {
+      "name": "Sinhala keeps its joiner (U+200D)",
+      "raw": "ශ්‍රී ලංකාව\nපොත",
+      "text": "ශ්‍රී ලංකාව පොත"
+    },
+    {
+      "name": "A joiner that doesn't follow a Tamil pulli stays",
+      "raw": "a‌b க‌ா",
+      "text": "a‌b க‌ா"
+    },
+    {
+      "name": "Nothing but space",
+      "raw": " \n\f \r\n\t",
+      "text": ""
+    }
+  ],
+  "pages": [
+    {
+      "name": "Pages join like paragraphs and empty pages are skipped",
+      "pages": [
+        "முதல்\nபக்கம்\n",
+        "  \n",
+        "இரண்டாம்‌\nபக்கம்"
+      ],
+      "text": "முதல் பக்கம்\n\nஇரண்டாம் பக்கம்"
+    },
+    {
+      "name": "No pages",
+      "pages": [],
+      "text": ""
+    }
+  ],
+  "sinhalaOnly": [
+    [
+      "ශ්‍රී ලංකාව",
+      true
+    ],
+    [
+      "ශ්‍රී ලංකාව இலங்கை",
+      false
+    ],
+    [
+      "தமிழ்",
+      false
+    ],
+    [
+      "Kuralmark 2025",
+      false
+    ],
+    [
+      "",
+      false
+    ]
+  ]
+}

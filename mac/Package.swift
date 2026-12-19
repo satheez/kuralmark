@@ -11,6 +11,12 @@ let package = Package(
             name: "CSherpa",
             path: "Sources/CSherpa"
         ),
+        // A small C bridge that opens the Tesseract text-recognition library built into the app
+        // (scripts/build-tesseract.sh) and reads text from pictures and PDFs with it.
+        .target(
+            name: "CTesseract",
+            path: "Sources/CTesseract"
+        ),
         // The rules shared with the Windows app (shared/): splitting text into parts, speed, file names,
         // preparing a voice, WAV files and download checks. Foundation and CryptoKit only, with tests.
         .target(
@@ -20,7 +26,7 @@ let package = Package(
         // The Mac app.
         .executableTarget(
             name: "Kuralmark",
-            dependencies: ["KuralmarkCore", "CSherpa"],
+            dependencies: ["KuralmarkCore", "CSherpa", "CTesseract"],
             path: "Sources/Kuralmark"
         ),
         // Runs the cases in shared/tests, the same ones the Windows tests run.

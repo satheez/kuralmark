@@ -30,6 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The text-recognition library is built from source once and kept until its build script changes.
+      - uses: actions/cache@v4
+        with:
+          path: mac/.deps
+          key: tesseract-${{ runner.os }}-${{ hashFiles('mac/scripts/build-tesseract.sh') }}
+
       - name: Test and build
         run: bash mac/build.sh --zip
 
@@ -41,6 +47,8 @@ jobs:
           codesign --verify --deep --strict "$APP"
           test -f "$APP/Contents/Resources/shared/text.json"
           test -f "$APP/Contents/Resources/shared/engine.json"
+          test -f "$APP/Contents/Frameworks/libtesseract.dylib"
+          otool -L "$APP/Contents/Frameworks/libtesseract.dylib"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -49,12 +57,13 @@ jobs:
           retention-days: 14
 
       # Downloads the engine, the pronunciation data and a voice into a fresh folder, checking every file,
-      # then reads a Tamil sentence and saves it as WAV and MP3.
-      - name: Self-test (downloads, speech, WAV and MP3)
+      # then reads a Tamil sentence and saves it as WAV and MP3, and reads the text in a picture and a PDF.
+      - name: Self-test (downloads, speech, WAV, MP3, text from pictures)
         timeout-minutes: 15
         run: |
           DIR="$RUNNER_TEMP/mac-self-test"
-          KURALMARK_HOME="$DIR/home" mac/build/Kuralmark.app/Contents/MacOS/Kuralmark --self-test "$DIR"
+          KURALMARK_HOME="$DIR/home" KURALMARK_OCR_SAMPLES="$GITHUB_WORKSPACE/shared/tests/ocr" \
+            mac/build/Kuralmark.app/Contents/MacOS/Kuralmark --self-test "$DIR"
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -86,13 +95,14 @@ jobs:
           retention-days: 14
 
       # Downloads the pronunciation data and a voice into a fresh folder, checking every file,
-      # then reads a Tamil sentence and saves it as WAV and MP3.
-      - name: Self-test (downloads, speech, WAV and MP3)
+      # then reads a Tamil sentence and saves it as WAV and MP3, and reads the text in a picture and a PDF.
+      - name: Self-test (downloads, speech, WAV, MP3, text from pictures)
         shell: pwsh
         timeout-minutes: 15
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "windows-self-test"
           $env:KURALMARK_HOME = Join-Path $dir "home"
+          $env:KURALMARK_OCR_SAMPLES = Join-Path $env:GITHUB_WORKSPACE "shared/tests/ocr"
           $p = Start-Process windows/out/x64/Kuralmark.exe -ArgumentList "--self-test", "`"$dir`"" -PassThru -Wait
           Get-Content (Join-Path $dir "self-test.log") -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "Self-test failed with exit code $($p.ExitCode)" }

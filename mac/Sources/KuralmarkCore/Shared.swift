@@ -79,12 +79,41 @@ public struct EngineSpec: Codable, Sendable {
         public let executable: String
     }
 
+    /// Reading text from pictures and PDFs: the Tesseract language data and the language choices.
+    public struct Ocr: Codable, Sendable {
+        public struct DataFile: Codable, Sendable {
+            public let language: String
+            public let file: String
+            public let sha256: String
+            public let size: Int
+        }
+        public struct Choice: Codable, Sendable, Identifiable, Hashable {
+            public let id: String
+            public let label: String
+            public let `default`: Bool
+            /// The Tesseract languages, like ["tam", "eng"] for "tam+eng".
+            public var languages: [String] { id.split(separator: "+").map(String.init) }
+        }
+        public let name: String
+        public let data: String
+        public let dpi: Int
+        public let maxSide: Int
+        public let files: [DataFile]
+        public let choices: [Choice]
+
+        public var defaultChoice: Choice { choices.first { $0.default } ?? choices[0] }
+        public func choice(id: String) -> Choice { choices.first { $0.id == id } ?? defaultChoice }
+        public func file(for language: String) -> DataFile? { files.first { $0.language == language } }
+        public func url(for file: DataFile) -> String { data.replacingOccurrences(of: "{file}", with: file.file) }
+    }
+
     public let version: Int
     public let engine: Engine
     public let espeak: Espeak
     public let voices: [Voice]
     public let hub: HubLinks
     public let ffmpeg: [String: Ffmpeg]
+    public let ocr: Ocr
 
     public var defaultVoice: Voice { voices.first { $0.default } ?? voices[0] }
     public func voice(id: String) -> Voice { voices.first { $0.id == id } ?? defaultVoice }
