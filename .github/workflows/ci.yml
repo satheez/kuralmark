@@ -36,8 +36,14 @@ jobs:
           path: mac/.deps
           key: tesseract-${{ runner.os }}-${{ hashFiles('mac/scripts/build-tesseract.sh') }}
 
+      # For Apple silicon and Intel, like a release, so a problem with either shows up here first.
       - name: Test and build
-        run: bash mac/build.sh --zip
+        env:
+          KURALMARK_UNIVERSAL: "1"
+        run: |
+          bash mac/build.sh --zip
+          lipo -archs mac/build/Kuralmark.app/Contents/MacOS/Kuralmark
+          lipo -archs mac/build/Kuralmark.app/Contents/Frameworks/libtesseract.dylib
 
       - name: Check the app bundle
         run: |

@@ -63,8 +63,14 @@ for ARCH in "${ARCHS[@]}"; do
     echo "→ Building the text-recognition library for $ARCH (a few minutes the first time)"
     PREFIX="$WORK/prefix-$ARCH"
     APPLE=()
+    CROSS=()
     if [[ "$(uname)" == "Darwin" ]]; then
         APPLE=(-DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS")
+        # Tesseract picks its fast maths (NEON or AVX) from the processor CMake reports, which is the Mac's own
+        # unless told otherwise. Building for the other kind of Mac needs it told.
+        if [[ "$ARCH" != "$(uname -m)" ]]; then
+            CROSS=(-DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR="$ARCH")
+        fi
     fi
 
     cmake -S "$WORK/leptonica" -B "$WORK/build-leptonica-$ARCH" -DCMAKE_BUILD_TYPE=Release \
@@ -78,7 +84,7 @@ for ARCH in "${ARCHS[@]}"; do
         -DCMAKE_INSTALL_PREFIX="$PREFIX" -DCMAKE_PREFIX_PATH="$PREFIX" -DBUILD_SHARED_LIBS=ON \
         -DBUILD_TRAINING_TOOLS=OFF -DBUILD_TESTS=OFF -DDISABLE_TIFF=ON -DDISABLE_ARCHIVE=ON -DDISABLE_CURL=ON \
         -DGRAPHICS_DISABLED=ON -DOPENMP_BUILD=OFF -DENABLE_NATIVE=OFF -DINSTALL_CONFIGS=OFF -DENABLE_CCACHE=OFF \
-        -DCMAKE_INSTALL_NAME_DIR=@rpath "${APPLE[@]+"${APPLE[@]}"}" >/dev/null
+        -DCMAKE_INSTALL_NAME_DIR=@rpath "${APPLE[@]+"${APPLE[@]}"}" "${CROSS[@]+"${CROSS[@]}"}" >/dev/null
     cmake --build "$WORK/build-tesseract-$ARCH" --config Release --target libtesseract -j "$JOBS" >/dev/null
 
     if [[ "$(uname)" == "Darwin" ]]; then
