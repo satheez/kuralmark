@@ -4,6 +4,8 @@
 
 A small, free app for Mac and Windows that reads Tamil text aloud in a natural voice, without the internet. Paste or open Tamil text, or open a picture, a scanned page or a PDF and let Kuralmark read the text in it, then press Play and save what you hear as an MP3 or WAV file for a voiceover. The app is available in English and Tamil.
 
+Website: https://satheez.dev/apps/kuralmark/
+
 [![Tests](https://github.com/satheez/kuralmark/actions/workflows/ci.yml/badge.svg)](https://github.com/satheez/kuralmark/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-5B21B6.svg)](LICENSE)
 ![Mac and Windows](https://img.shields.io/badge/Mac%20%7C%20Windows-E11D48.svg)
